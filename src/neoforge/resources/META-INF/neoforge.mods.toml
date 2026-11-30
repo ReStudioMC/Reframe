@@ -1,0 +1,32 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "MIT"
+
+[[mods]]
+modId = "reframe"
+version = "${version}"
+displayName = "ReFrame"
+description = "Custom window decorations for Minecraft."
+authors = "RedxAx"
+//#if MC >= 26.1.2
+iconFile = "assets/reframe/icon.png"
+//#else
+logoFile = "assets/reframe/icon.png"
+//#endif
+
+[[mixins]]
+config = "reframe.mixins.json"
+
+[[dependencies.reframe]]
+modId = "neoforge"
+type = "required"
+versionRange = "[${loaderVersion},)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.reframe]]
+modId = "minecraft"
+type = "required"
+versionRange = "[${minecraftVersion}]"
+ordering = "NONE"
+side = "CLIENT"

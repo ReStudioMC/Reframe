@@ -1,0 +1,23 @@
+apply from: rootProject.file('build.gradle')
+
+def target = gradle.reframeTargets[project.name]
+
+repositories {
+    maven {
+        url = 'https://maven.terraformersmc.com/releases/'
+        content {
+            includeModule 'com.terraformersmc', 'modmenu'
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${target.minecraft}"
+    add(target.remap ? 'modImplementation' : 'implementation', "net.fabricmc:fabric-loader:${target.loaderVersion}")
+    add(target.remap ? 'modCompileOnly' : 'compileOnly', "com.terraformersmc:modmenu:${target.modMenuVersion}") {
+        transitive = false
+    }
+    if (target.remap) {
+        mappings loom.officialMojangMappings()
+    }
+}

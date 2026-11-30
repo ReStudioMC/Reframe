@@ -1,0 +1,15 @@
+{
+  "reframe.options.title": "ReFrame Options",
+  "reframe.options.background": "Title Bar Background",
+  "reframe.options.background.scene": "Minecraft Scene",
+  "reframe.options.background.solid": "Solid",
+  "reframe.options.title_mode": "Title",
+  "reframe.options.title_mode.compact": "Compact",
+  "reframe.options.title_mode.full": "Full",
+  "reframe.options.title_mode.world_or_server": "World or Server",
+  "reframe.options.title_mode.custom": "Custom",
+  "reframe.options.custom_title": "Custom Title",
+  "reframe.options.custom_title_hint": "Uses Compact When Empty",
+  "reframe.options.saving": "Saving...",
+  "reframe.options.save_failed": "Could not save ReFrame options."
+}

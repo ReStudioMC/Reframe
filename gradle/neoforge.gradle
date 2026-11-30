@@ -1,0 +1,21 @@
+plugins {
+    id 'net.neoforged.moddev'
+}
+
+apply from: rootProject.file('build.gradle')
+
+def target = gradle.reframeTargets[project.name]
+
+neoForge {
+    version = target.loaderVersion
+    runs {
+        client {
+            client()
+        }
+    }
+    mods {
+        reframe {
+            sourceSet sourceSets.main
+        }
+    }
+}

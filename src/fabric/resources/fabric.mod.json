@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "reframe",
+  "version": "${version}",
+  "name": "ReFrame",
+  "description": "Custom window decorations for Minecraft.",
+  "authors": ["RedxAx"],
+  "license": "MIT",
+  "icon": "assets/reframe/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["restudio.reframe.FrameFabric"],
+    "modmenu": ["restudio.reframe.FrameModMenu"]
+  },
+  "mixins": ["reframe.mixins.json"],
+  "depends": {
+    "fabricloader": ">=${loaderVersion}",
+    "minecraft": "${minecraftVersion}",
+    "java": ">=${javaVersion}"
+  }
+}

@@ -1,0 +1,131 @@
+class VersionedText extends FilterReader {
+    String minecraftVersion
+    String sourcePath
+    private StringReader processed
+
+    VersionedText(Reader input) {
+        super(input)
+    }
+
+    @Override
+    int read() {
+        return result().read()
+    }
+
+    @Override
+    int read(char[] buffer, int offset, int length) {
+        return result().read(buffer, offset, length)
+    }
+
+    private Reader result() {
+        if (processed == null) {
+            def source = new StringWriter()
+            this.@in.transferTo(source)
+            processed = new StringReader(preprocess(source.toString(), version(minecraftVersion), sourcePath))
+        }
+        return processed
+    }
+
+    private static String preprocess(String text, List<Integer> minecraft, String source) {
+        def branches = []
+        boolean active = true
+        def output = new StringBuilder(text.length())
+        text.eachLine(1) { String line, int number ->
+            def directive = line.stripLeading()
+            def location = "${source}:${number}"
+            if (directive.startsWith('//#')) {
+                def parts = directive.substring(3).trim().split(/\s+/, 2)
+                def keyword = parts[0]
+                def condition = parts.length == 2 ? parts[1] : ''
+                if (keyword == 'if') {
+                    boolean matched = matches(condition, minecraft, location)
+                    branches.add([parentActive: active, matched: matched, hadElse: false, line: number])
+                    active = active && matched
+                } else {
+                    if (!['elseif', 'else', 'endif'].contains(keyword) || branches.isEmpty()) {
+                        throw new GradleException("${location}: unexpected ${directive}")
+                    }
+                    def branch = branches.last()
+                    if (keyword == 'elseif') {
+                        if (branch.hadElse) throw new GradleException("${location}: //#elseif after //#else")
+                        boolean matched = matches(condition, minecraft, location)
+                        active = branch.parentActive && !branch.matched && matched
+                        branch.matched = branch.matched || matched
+                    } else {
+                        if (condition) throw new GradleException("${location}: unexpected text after //#${keyword}")
+                        if (keyword == 'else') {
+                            if (branch.hadElse) throw new GradleException("${location}: repeated //#else")
+                            active = branch.parentActive && !branch.matched
+                            branch.hadElse = true
+                        } else {
+                            active = branches.removeLast().parentActive
+                        }
+                    }
+                }
+            } else if (active) {
+                output.append(line.replaceFirst(/^(\s*)\/\/\$\$ ?/, '$1'))
+            }
+            output.append('\n')
+        }
+        if (!branches.isEmpty()) throw new GradleException("${source}:${branches.last().line}: missing //#endif")
+        return output.toString()
+    }
+
+    private static boolean matches(String condition, List<Integer> minecraft, String location) {
+        return condition.split(/\|\|/, -1).collect { group ->
+            group.split(/&&/, -1).collect { term ->
+                def match = term.trim() =~ /^MC\s+(>=|<=|==|!=|>|<)\s+(\d+(?:\.\d+)*)$/
+                if (!match.matches()) throw new GradleException("${location}: invalid Minecraft condition '${term.trim()}'")
+                int comparison = compare(minecraft, version(match.group(2)))
+                switch (match.group(1)) {
+                    case '>=': return comparison >= 0
+                    case '<=': return comparison <= 0
+                    case '>': return comparison > 0
+                    case '<': return comparison < 0
+                    case '==': return comparison == 0
+                    case '!=': return comparison != 0
+                }
+            }.every()
+        }.any()
+    }
+
+    private static List<Integer> version(String value) {
+        return value.split(/\./).collect { it.toInteger() }
+    }
+
+    private static int compare(List<Integer> left, List<Integer> right) {
+        for (int part = 0; part < Math.max(left.size(), right.size()); part++) {
+            int a = part < left.size() ? left[part] : 0
+            int b = part < right.size() ? right[part] : 0
+            if (a != b) return a <=> b
+        }
+        return 0
+    }
+}
+
+def target = gradle.reframeTargets[project.name]
+def generated = layout.buildDirectory.dir('generated/reframe/main')
+def loaderSources = rootProject.file("src/${target.loader}")
+def filterSource = { FileCopyDetails file ->
+    file.filter([minecraftVersion: target.minecraft, sourcePath: file.path], VersionedText)
+}
+def preprocess = tasks.register('preprocessSharedSources', Sync) {
+    inputs.property('minecraftVersion', target.minecraft)
+    inputs.file(rootProject.file('gradle/preprocess.gradle')).withPathSensitivity(PathSensitivity.RELATIVE)
+    filteringCharset = 'UTF-8'
+    into(generated)
+    from(rootProject.file('src/main/java')) {
+        into('java')
+        include('**/*.java')
+        eachFile(filterSource)
+    }
+    from([rootProject.file('src/main/resources'), new File(loaderSources, 'resources')]) {
+        into('resources')
+        filesMatching(['reframe.mixins.json', 'META-INF/neoforge.mods.toml'], filterSource)
+    }
+}
+
+sourceSets.main {
+    java.setSrcDirs([files(generated.map { it.dir('java') }).builtBy(preprocess), new File(loaderSources, 'java')])
+    resources.setSrcDirs([files(generated.map { it.dir('resources') }).builtBy(preprocess)])
+}

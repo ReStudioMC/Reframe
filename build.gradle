@@ -1,0 +1,45 @@
+import org.gradle.api.attributes.java.TargetJvmVersion
+
+def target = gradle.reframeTargets[project.name]
+
+apply from: rootProject.file('gradle/preprocess.gradle')
+
+group = 'restudio.reframe'
+version = rootProject.property('modVersion')
+
+base.archivesName = rootProject.name
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(target.javaVersion)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+}
+
+sourceSets.configureEach { sourceSet ->
+    [sourceSet.compileClasspathConfigurationName, sourceSet.runtimeClasspathConfigurationName].each { classpath ->
+        configurations.named(classpath) {
+            attributes.attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, target.javaVersion)
+        }
+    }
+}
+
+processResources {
+    def metadata = [version: project.version, minecraftVersion: target.minecraft,
+                    loaderVersion: target.loaderVersion, javaVersion: target.javaVersion]
+    inputs.properties(metadata)
+    duplicatesStrategy = DuplicatesStrategy.FAIL
+    filesMatching(['fabric.mod.json', 'META-INF/neoforge.mods.toml']) {
+        expand(metadata)
+    }
+}
+
+tasks.named('jar', Jar) {
+    from(rootProject.file('LICENSE'))
+}
+
+tasks.named(target.remap ? 'remapJar' : 'jar') {
+    archiveVersion = "${project.version}+${project.name}"
+    destinationDirectory = rootProject.layout.buildDirectory.dir('libs')
+}

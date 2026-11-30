@@ -1,0 +1,42 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "restudio.reframe.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+//#if MC < 1.21.6
+    "GameRendererMixin",
+//#elseif MC < 26.1
+    "FullFrameElementMixin",
+//#endif
+//#if MC < 26.1
+    "GuiGraphicsMixin",
+//#else
+    "GuiGraphicsExtractorMixin",
+//#endif
+//#if MC < 1.21.6
+    "GuiMixin",
+//#else
+    "GuiRendererMixin",
+//#endif
+    "GuiWindowMixin",
+//#if MC >= 1.21.6
+    "HudMixin",
+//#endif
+//#if MC >= 1.21.9
+    "LevelLoadingScreenMixin",
+//#endif
+    "LoadingOverlayMixin",
+    "MouseHandlerMixin",
+    "PresentMixin",
+    "ScreenBackgroundMixin",
+//#if MC >= 1.21.6 && MC < 26.1
+    "WindowHandleMixin",
+//#endif
+    "WindowMixin",
+    "WinScreenMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
