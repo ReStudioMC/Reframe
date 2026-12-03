@@ -4,6 +4,8 @@ plugins {
 
 stonecutter.active '26.2-fabric'
 
+apply from: rootProject.file('gradle/releases.gradle')
+
 tasks.register('clean', Delete) {
     delete layout.buildDirectory
 }

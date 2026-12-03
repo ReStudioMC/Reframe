@@ -10,6 +10,12 @@ import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 public final class FrameNeoForge {
     public FrameNeoForge(ModContainer container) {
         FrameSettings.initialize(FMLPaths.CONFIGDIR.get());
-        container.registerExtensionPoint(IConfigScreenFactory.class, (mod, parent) -> new FrameOptionsScreen(parent));
+        String implementation = FrameVariants.implementation("neoforge", NeoForgeMixinPlugin.minecraftVersion(), "FrameNeoForgeConfig");
+        try {
+            IConfigScreenFactory factory = Class.forName(implementation).asSubclass(IConfigScreenFactory.class).getConstructor().newInstance();
+            container.registerExtensionPoint(IConfigScreenFactory.class, factory);
+        } catch (ReflectiveOperationException exception) {
+            throw new IllegalStateException("Could not load ReFrame config screen " + implementation, exception);
+        }
     }
 }

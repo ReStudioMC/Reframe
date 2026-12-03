@@ -24,18 +24,22 @@ public final class FrameSettings {
     private static final String MINECRAFT_SCENE = "minecraft_scene";
     private static final String SOLID = "solid";
     private static final Pattern INVALID_TITLE_CHARACTERS = Pattern.compile("[\\p{Cc}\\p{Cs}\\p{Zl}\\p{Zp}]");
-    static final int MAX_TITLE_LENGTH = 120;
+    public static final int MAX_TITLE_LENGTH = 120;
 
-    enum TitleMode {
+    public enum TitleMode {
         COMPACT("compact"),
         FULL("full"),
         WORLD_OR_SERVER("world_or_server"),
         CUSTOM("custom");
 
-        final String id;
+        private final String id;
 
         TitleMode(String id) {
             this.id = id;
+        }
+
+        public String id() {
+            return id;
         }
 
         static TitleMode fromId(String id) {
@@ -46,8 +50,8 @@ public final class FrameSettings {
         }
     }
 
-    record Options(boolean solidTitle, TitleMode titleMode, String customTitle) {
-        Options {
+    public record Options(boolean solidTitle, TitleMode titleMode, String customTitle) {
+        public Options {
             customTitle = cleanTitle(customTitle);
         }
     }
@@ -71,15 +75,15 @@ public final class FrameSettings {
         }
     }
 
-    static Options options() {
+    public static Options options() {
         return options;
     }
 
-    static boolean saving() {
+    public static boolean saving() {
         return !write.isDone();
     }
 
-    static CompletableFuture<Boolean> save(Options next) {
+    public static CompletableFuture<Boolean> save(Options next) {
         if (saving()) {
             return CompletableFuture.completedFuture(false);
         }
@@ -119,7 +123,7 @@ public final class FrameSettings {
         }
     }
 
-    static String cleanTitle(String title) {
+    public static String cleanTitle(String title) {
         String cleaned = INVALID_TITLE_CHARACTERS.matcher(title).replaceAll("");
         if (cleaned.length() > MAX_TITLE_LENGTH) {
             int limit = Character.isHighSurrogate(cleaned.charAt(MAX_TITLE_LENGTH - 1)) ? MAX_TITLE_LENGTH - 1 : MAX_TITLE_LENGTH;

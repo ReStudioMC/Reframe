@@ -38,10 +38,10 @@ final class FrameOptionsScreen extends Screen {
         Component scene = Component.translatable("reframe.options.background.scene");
         //#if MC >= 1.21.11
         CycleButton.Builder<Boolean> backgroundBuilder = CycleButton.booleanBuilder(solid, scene, options.solidTitle());
-        CycleButton.Builder<TitleMode> titleBuilder = CycleButton.builder(mode -> Component.translatable("reframe.options.title_mode." + mode.id), options.titleMode());
+        CycleButton.Builder<TitleMode> titleBuilder = CycleButton.builder(mode -> Component.translatable("reframe.options.title_mode." + mode.id()), options.titleMode());
         //#else
         CycleButton.Builder<Boolean> backgroundBuilder = CycleButton.booleanBuilder(solid, scene).withInitialValue(options.solidTitle());
-        CycleButton.Builder<TitleMode> titleBuilder = CycleButton.<TitleMode>builder(mode -> Component.translatable("reframe.options.title_mode." + mode.id))
+        CycleButton.Builder<TitleMode> titleBuilder = CycleButton.<TitleMode>builder(mode -> Component.translatable("reframe.options.title_mode." + mode.id()))
                 .withInitialValue(options.titleMode());
         //#endif
         background = contents.addChild(backgroundBuilder.create(0, 0, OPTION_WIDTH, Button.DEFAULT_HEIGHT, Component.translatable("reframe.options.background")));
